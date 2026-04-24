@@ -1,0 +1,8 @@
+currency_key,currency_code,currency_name,symbol,is_functional
+1,CAD,Canadian Dollar,$,True
+2,USD,US Dollar,$,False
+3,EUR,Euro,€,False
+4,GBP,British Pound,£,False
+5,CHF,Swiss Franc,Fr,False
+6,JPY,Japanese Yen,¥,False
+7,AUD,Australian Dollar,$,False

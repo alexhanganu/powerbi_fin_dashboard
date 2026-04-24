@@ -1,0 +1,345 @@
+// ============================================================
+// DAX MEASURES — Financial Dashboard
+// ============================================================
+// Paste each measure into Power BI Desktop:
+//   Modeling tab → New Measure
+// Or use Tabular Editor (recommended — paste all at once)
+// ============================================================
+
+// ── TABLE: _Measures (create an empty table: Enter Data → name it _Measures)
+// Put ALL measures in this table so they stay organised
+
+// ============================================================
+// SECTION 1 — BASE AGGREGATIONS
+// ============================================================
+
+[Total Revenue] =
+CALCULATE(
+    SUMX(
+        fact_transactions,
+        fact_transactions[signed_amount_cad]
+    ),
+    dim_account[account_type] = "Revenue"
+)
+
+[Total Expenses] =
+CALCULATE(
+    SUMX(
+        fact_transactions,
+        ABS( fact_transactions[signed_amount_cad] )
+    ),
+    dim_account[account_type] = "Expense"
+)
+
+[Net Income] =
+[Total Revenue] - [Total Expenses]
+
+[Net Income Margin %] =
+DIVIDE( [Net Income], [Total Revenue], 0 )
+
+[Transaction Count] =
+COUNTROWS( fact_transactions )
+
+[Avg Transaction Size] =
+DIVIDE( SUM( fact_transactions[amount_cad] ), [Transaction Count], 0 )
+
+
+// ============================================================
+// SECTION 2 — BUDGET & VARIANCE
+// ============================================================
+
+[Budget Revenue] =
+CALCULATE(
+    SUM( fact_budget[signed_budget_cad] ),
+    dim_account[account_type] = "Revenue"
+)
+
+[Budget Expenses] =
+CALCULATE(
+    SUM( fact_budget[budget_amount] ),
+    dim_account[account_type] = "Expense"
+)
+
+[Budget Net Income] =
+[Budget Revenue] - [Budget Expenses]
+
+[Revenue Variance] =
+[Total Revenue] - [Budget Revenue]
+
+[Revenue Variance %] =
+DIVIDE( [Revenue Variance], [Budget Revenue], 0 )
+
+[Expense Variance] =
+[Total Expenses] - [Budget Expenses]
+
+[Expense Variance %] =
+DIVIDE( [Expense Variance], [Budget Expenses], 0 )
+
+[Net Income Variance] =
+[Net Income] - [Budget Net Income]
+
+[Net Income Variance %] =
+DIVIDE( [Net Income Variance], ABS( [Budget Net Income] ), 0 )
+
+[Budget Attainment %] =
+DIVIDE( [Total Revenue], [Budget Revenue], 0 )
+
+
+// ============================================================
+// SECTION 3 — TIME INTELLIGENCE (requires dim_date marked as Date Table)
+// Mark dim_date as Date Table: Table Tools → Mark as Date Table → full_date
+// ============================================================
+
+[Revenue MTD] =
+TOTALMTD( [Total Revenue], dim_date[full_date] )
+
+[Revenue QTD] =
+TOTALQTD( [Total Revenue], dim_date[full_date] )
+
+[Revenue YTD] =
+TOTALYTD( [Total Revenue], dim_date[full_date] )
+
+[Revenue PYTD] =
+CALCULATE(
+    [Revenue YTD],
+    SAMEPERIODLASTYEAR( dim_date[full_date] )
+)
+
+[Revenue YoY] =
+[Revenue YTD] - [Revenue PYTD]
+
+[Revenue YoY %] =
+DIVIDE( [Revenue YoY], ABS( [Revenue PYTD] ), BLANK() )
+
+[Net Income YTD] =
+TOTALYTD( [Net Income], dim_date[full_date] )
+
+[Net Income PYTD] =
+CALCULATE(
+    [Net Income YTD],
+    SAMEPERIODLASTYEAR( dim_date[full_date] )
+)
+
+[Net Income YoY %] =
+DIVIDE(
+    [Net Income YTD] - [Net Income PYTD],
+    ABS( [Net Income PYTD] ),
+    BLANK()
+)
+
+[Revenue 3M Rolling Avg] =
+AVERAGEX(
+    DATESINPERIOD(
+        dim_date[full_date],
+        LASTDATE( dim_date[full_date] ),
+        -3,
+        MONTH
+    ),
+    [Total Revenue]
+)
+
+// ── Fiscal Year versions (using fiscal_year / fiscal_month columns directly)
+
+[Revenue FY YTD] =
+VAR CurrentFY = MAX( dim_date[fiscal_year] )
+VAR CurrentFM = MAX( dim_date[fiscal_month] )
+RETURN
+CALCULATE(
+    [Total Revenue],
+    fact_transactions[fiscal_year] = CurrentFY,
+    fact_transactions[fiscal_month] <= CurrentFM
+)
+
+[Revenue Prior FY YTD] =
+VAR CurrentFY = MAX( dim_date[fiscal_year] )
+VAR CurrentFM = MAX( dim_date[fiscal_month] )
+RETURN
+CALCULATE(
+    [Total Revenue],
+    fact_transactions[fiscal_year] = CurrentFY - 1,
+    fact_transactions[fiscal_month] <= CurrentFM
+)
+
+[Revenue FY YoY %] =
+DIVIDE(
+    [Revenue FY YTD] - [Revenue Prior FY YTD],
+    ABS( [Revenue Prior FY YTD] ),
+    BLANK()
+)
+
+
+// ============================================================
+// SECTION 4 — CALCULATION GROUP: Time Comparison
+// ============================================================
+// Create this in Tabular Editor 2:
+//   Model → Create → Calculation Group → name it "Time Comparison"
+//   Calculation Group column name: "Period"
+//   Add each item below as a Calculation Item
+
+// Item: "Actual"
+SELECTEDMEASURE()
+
+// Item: "YTD"
+TOTALYTD( SELECTEDMEASURE(), dim_date[full_date] )
+
+// Item: "PYTD"
+CALCULATE(
+    TOTALYTD( SELECTEDMEASURE(), dim_date[full_date] ),
+    SAMEPERIODLASTYEAR( dim_date[full_date] )
+)
+
+// Item: "YoY Δ"
+VAR Current  = TOTALYTD( SELECTEDMEASURE(), dim_date[full_date] )
+VAR Prior    = CALCULATE(
+    TOTALYTD( SELECTEDMEASURE(), dim_date[full_date] ),
+    SAMEPERIODLASTYEAR( dim_date[full_date] )
+)
+RETURN Current - Prior
+
+// Item: "YoY %"
+VAR Current  = TOTALYTD( SELECTEDMEASURE(), dim_date[full_date] )
+VAR Prior    = CALCULATE(
+    TOTALYTD( SELECTEDMEASURE(), dim_date[full_date] ),
+    SAMEPERIODLASTYEAR( dim_date[full_date] )
+)
+RETURN DIVIDE( Current - Prior, ABS( Prior ), BLANK() )
+
+// Item: "3M Avg"
+AVERAGEX(
+    DATESINPERIOD(
+        dim_date[full_date],
+        LASTDATE( dim_date[full_date] ),
+        -3,
+        MONTH
+    ),
+    SELECTEDMEASURE()
+)
+
+
+// ============================================================
+// SECTION 5 — CALCULATION GROUP: Currency Display
+// ============================================================
+// Create in Tabular Editor: name "Currency Display", column "Currency"
+
+// Item: "CAD (Functional)"
+SELECTEDMEASURE()
+
+// Item: "USD"
+VAR AvgRate =
+    CALCULATE(
+        AVERAGE( fact_exchange_rates[exchange_rate] ),
+        fact_exchange_rates[from_currency] = "USD"
+    )
+RETURN DIVIDE( SELECTEDMEASURE(), AvgRate, BLANK() )
+
+// Item: "EUR"
+VAR AvgRate =
+    CALCULATE(
+        AVERAGE( fact_exchange_rates[exchange_rate] ),
+        fact_exchange_rates[from_currency] = "EUR"
+    )
+RETURN DIVIDE( SELECTEDMEASURE(), AvgRate, BLANK() )
+
+
+// ============================================================
+// SECTION 6 — RANKING & INTELLIGENCE MEASURES
+// ============================================================
+
+[Department Rank by Revenue] =
+RANKX(
+    ALL( dim_department[dept_name] ),
+    [Total Revenue],
+    ,
+    DESC,
+    DENSE
+)
+
+[Account Rank by Expense] =
+RANKX(
+    ALL( dim_account[account_name] ),
+    [Total Expenses],
+    ,
+    DESC,
+    DENSE
+)
+
+[Top 5 Departments Flag] =
+IF( [Department Rank by Revenue] <= 5, 1, 0 )
+
+[Revenue Contribution %] =
+DIVIDE(
+    [Total Revenue],
+    CALCULATE( [Total Revenue], ALL( dim_department ) ),
+    0
+)
+
+[Expense Contribution %] =
+DIVIDE(
+    [Total Expenses],
+    CALCULATE( [Total Expenses], ALL( dim_department ) ),
+    0
+)
+
+[Cumulative Revenue %] =
+VAR CurrentRank = [Department Rank by Revenue]
+RETURN
+CALCULATE(
+    DIVIDE(
+        [Total Revenue],
+        CALCULATE( [Total Revenue], ALL( dim_department ) ),
+        0
+    ),
+    FILTER(
+        ALL( dim_department[dept_name] ),
+        [Department Rank by Revenue] <= CurrentRank
+    )
+)
+
+
+// ============================================================
+// SECTION 7 — KPI CARD MEASURES (formatted for cards)
+// ============================================================
+
+[KPI Revenue Card] =
+FORMAT( [Total Revenue], "CAD #,##0,, M" )
+
+[KPI Net Margin Card] =
+FORMAT( [Net Income Margin %], "0.0%" )
+
+[KPI YoY Arrow] =
+VAR Pct = [Revenue YoY %]
+RETURN
+IF(
+    ISBLANK( Pct ),
+    "—",
+    IF( Pct >= 0, "▲ " & FORMAT( Pct, "0.0%" ), "▼ " & FORMAT( ABS(Pct), "0.0%" ) )
+)
+
+[KPI Budget Attainment Card] =
+FORMAT( [Budget Attainment %], "0.0%" )
+
+[Variance Indicator] =
+VAR v = [Net Income Variance]
+RETURN IF( v >= 0, "✓ Favourable", "⚠ Unfavourable" )
+
+
+// ============================================================
+// SECTION 8 — DYNAMIC TITLE MEASURES (for visual titles)
+// ============================================================
+
+[Selected Dept Title] =
+IF(
+    ISFILTERED( dim_department[dept_name] ),
+    "Department: " & SELECTEDVALUE( dim_department[dept_name], "Multiple" ),
+    "All Departments"
+)
+
+[Selected Year Title] =
+IF(
+    ISFILTERED( dim_date[fiscal_year_label] ),
+    SELECTEDVALUE( dim_date[fiscal_year_label], "Multiple Years" ),
+    "All Years"
+)
+
+[Report Subtitle] =
+[Selected Year Title] & "  |  " & [Selected Dept Title]

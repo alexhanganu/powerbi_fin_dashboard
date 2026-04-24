@@ -1,0 +1,26 @@
+account_key,account_code,account_name,account_type,account_category,normal_balance,is_pl_account,display_section,section_sort,account_sort,pl_sign
+1,1000,Cash and equivalents,Asset,Current Assets,Debit,False,Balance Sheet — Assets,3,3001,-1
+2,1100,Accounts receivable,Asset,Current Assets,Debit,False,Balance Sheet — Assets,3,3002,-1
+3,1200,Prepaid expenses,Asset,Current Assets,Debit,False,Balance Sheet — Assets,3,3003,-1
+4,1500,Investments — Fund A,Asset,Non-Current Assets,Debit,False,Balance Sheet — Assets,3,3004,-1
+5,1510,Investments — Fund B,Asset,Non-Current Assets,Debit,False,Balance Sheet — Assets,3,3005,-1
+6,1520,Investments — Fund C,Asset,Non-Current Assets,Debit,False,Balance Sheet — Assets,3,3006,-1
+7,2000,Accounts payable,Liab,Current Liabilities,Credit,False,Balance Sheet — Liabilities,4,4007,1
+8,2100,Accrued liabilities,Liab,Current Liabilities,Credit,False,Balance Sheet — Liabilities,4,4008,1
+9,2500,Long-term debt,Liab,Non-Current Liabilities,Credit,False,Balance Sheet — Liabilities,4,4009,1
+10,3000,Partners' capital,Equity,Equity,Credit,False,Balance Sheet — Equity,5,5010,1
+11,4000,Management fees,Revenue,Revenue,Credit,True,Revenue,1,1011,1
+12,4100,Performance fees (carry),Revenue,Revenue,Credit,True,Revenue,1,1012,1
+13,4200,Advisory fees,Revenue,Revenue,Credit,True,Revenue,1,1013,1
+14,4300,Interest income,Revenue,Revenue,Credit,True,Revenue,1,1014,1
+15,5000,Salaries and benefits,Expense,Personnel,Debit,True,Operating Expenses,2,2015,-1
+16,5100,Bonuses,Expense,Personnel,Debit,True,Operating Expenses,2,2016,-1
+17,5200,Recruiting,Expense,Personnel,Debit,True,Operating Expenses,2,2017,-1
+18,5300,Travel and entertainment,Expense,G&A,Debit,True,Operating Expenses,2,2018,-1
+19,5400,Office and facilities,Expense,G&A,Debit,True,Operating Expenses,2,2019,-1
+20,5500,Professional services,Expense,G&A,Debit,True,Operating Expenses,2,2020,-1
+21,5600,Technology and software,Expense,G&A,Debit,True,Operating Expenses,2,2021,-1
+22,5700,Marketing and communications,Expense,G&A,Debit,True,Operating Expenses,2,2022,-1
+23,5800,Fund administration,Expense,Fund Ops,Debit,True,Operating Expenses,2,2023,-1
+24,5900,Depreciation,Expense,Non-cash,Debit,True,Operating Expenses,2,2024,-1
+25,6000,FX gains / losses,Expense,Non-cash,Debit,True,Operating Expenses,2,2025,-1

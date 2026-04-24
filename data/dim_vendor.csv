@@ -1,0 +1,19 @@
+vendor_key,vendor_name,vendor_category,vendor_country,is_active
+1,Deloitte Canada,Professional services,Canada,True
+2,KPMG Inc.,Professional services,Canada,True
+3,Norton Rose Fulbright,Professional services,Canada,True
+4,Davies Ward Phillips,Professional services,Canada,True
+5,Fasken Martineau,Professional services,Canada,True
+6,Amazon Web Services,Technology and software,Canada,True
+7,Microsoft Azure,Technology and software,Canada,True
+8,Salesforce,Technology and software,Canada,True
+9,Bloomberg LP,Technology and software,Canada,True
+10,Refinitiv,Technology and software,Canada,True
+11,Air Canada,Travel and entertainment,Canada,True
+12,Marriott Hotels,Travel and entertainment,Canada,True
+13,WeWork,Office and facilities,Canada,True
+14,Innergex Renewable,Fund administration,Canada,True
+15,TMX Group,Fund administration,Canada,True
+16,Computershare,Fund administration,Canada,True
+17,Morneau Shepell,Personnel,Canada,True
+18,ADP Canada,Personnel,Canada,True

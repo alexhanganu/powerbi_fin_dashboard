@@ -1,0 +1,13 @@
+dept_key,dept_name,dept_code,division,parent_dept_key
+1,Finance,FIN,Corporate,
+2,Information Technology,IT,Corporate,
+3,Human Resources,HR,Corporate,
+4,Legal & Compliance,LEG,Corporate,
+5,Portfolio Management,PM,Investment,
+6,Deal Origination,DO,Investment,
+7,Value Creation,VC,Investment,
+8,Investor Relations,IR,Investment,
+9,Operations — Fund A,OFA,Operations,5
+10,Operations — Fund B,OFB,Operations,5
+11,Operations — Fund C,OFC,Operations,5
+12,Marketing,MKT,Corporate,
